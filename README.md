@@ -22,6 +22,7 @@ A multi-fact **Star-Schema** Power BI semantic model and historical analytics da
 
 ---
 
-## Data Source
-* **Sean Lahman’s Baseball Database** (SABR / Chadwick Bureau open-source archive).
+## Data Source & Domain Reference
+* **Dataset:** [Sean Lahman’s Baseball Database](https://sabr.org/lahman-database/) (SABR open-source relational archive, 1871–present).
+* **Schema & Data Dictionary Context:** Based on database creator Sean Lahman's [2024 SABR Analytics Database Architecture Session](http://www.youtube.com/watch?v=DyIn1mDxL-A), which outlines the relational structure, multi-stint records (`stint`), `IPouts` integer encoding, and 19th-century historical `NULL` conventions addressed in this semantic model.
 
