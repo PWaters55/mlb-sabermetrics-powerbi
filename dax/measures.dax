@@ -1,0 +1,67 @@
+﻿DEFINE
+    MEASURE 'Key Measures'[Total Home Runs] = SUM(Batting[HR])
+    MEASURE 'Key Measures'[Total Hits] = SUM(Batting[H])
+    MEASURE 'Key Measures'[Total At Bats] = SUM(Batting[AB])
+    MEASURE 'Key Measures'[AVG] = DIVIDE(SUM(Batting[H]), SUM(Batting[AB]), 0)
+    MEASURE 'Key Measures'[OBP] = DIVIDE(
+    SUM(Batting[H]) + SUM(Batting[BB]) + SUM(Batting[HBP]),
+    SUM(Batting[AB]) + SUM(Batting[BB]) + SUM(Batting[HBP]) + SUM(Batting[SF]),
+    0
+)
+    MEASURE 'Key Measures'[Total Bases] = SUMX(
+    Batting,
+    Batting[H] + Batting[2B] + (2 * Batting[3B]) + (3 * Batting[HR])
+)
+    MEASURE 'Key Measures'[SLG] = DIVIDE([Total Bases], SUM(Batting[AB]), 0)
+    MEASURE 'Key Measures'[OPS] = [OBP] + [SLG]
+    MEASURE 'Key Measures'[Innings Pitched] = DIVIDE(SUM(Pitching[IPouts]), 3, 0)
+    MEASURE 'Key Measures'[ERA] = DIVIDE(SUM(Pitching[ER]) * 9, [Innings Pitched], 0)
+    MEASURE 'Key Measures'[WHIP] = DIVIDE(SUM(Pitching[BB]) + SUM(Pitching[H]), [Innings Pitched], 0)
+    MEASURE 'Key Measures'[Team Home Runs] = CALCULATE(
+    [Total Home Runs],
+    USERELATIONSHIP(Teams[Season_Team_Key], Batting[Season_Team_Key])
+)
+    MEASURE 'Key Measures'[Team Payroll] = CALCULATE(
+    SUM(Salaries[salary]),
+    USERELATIONSHIP(Teams[Season_Team_Key], Salaries[Season_Team_Key])
+)
+    MEASURE 'Key Measures'[Cost Per Win] = DIVIDE([Team Payroll], SUM(Teams[W]), 0)
+    MEASURE 'Key Measures'[% of League Home Runs] = DIVIDE(
+    [Total Home Runs],
+    CALCULATE([Total Home Runs], REMOVEFILTERS(Teams[name])),
+    0
+)
+    MEASURE 'Key Measures'[Career Home Runs] = CALCULATE(
+    [Total Home Runs],
+    ALLEXCEPT(People, People[playerID])
+)
+    MEASURE 'Key Measures'[Player OPS Rank] = RANKX(
+    ALL(People[Player Display Name]),
+    [OPS],
+    ,
+    DESC,
+    DENSE
+)
+    MEASURE 'Key Measures'[Player Profile Title] = "Player Profile: " & SELECTEDVALUE(People[Player Display Name], "Select a Player")
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Total Home Runs", [Total Home Runs],
+        "Total Hits", [Total Hits],
+        "Total At Bats", [Total At Bats],
+        "AVG", [AVG],
+        "OBP", [OBP],
+        "Total Bases", [Total Bases],
+        "SLG", [SLG],
+        "OPS", [OPS],
+        "Innings Pitched", [Innings Pitched],
+        "ERA", [ERA],
+        "WHIP", [WHIP],
+        "Team Home Runs", [Team Home Runs],
+        "Team Payroll", [Team Payroll],
+        "Cost Per Win", [Cost Per Win],
+        "% of League Home Runs", [% of League Home Runs],
+        "Career Home Runs", [Career Home Runs],
+        "Player OPS Rank", [Player OPS Rank],
+        "Player Profile Title", [Player Profile Title]
+    )
